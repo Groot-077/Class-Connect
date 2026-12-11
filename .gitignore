@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+classconnect.db
+*.db
+*.sqlite
+*.sqlite3

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Connect - School / College Admin</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+        .admin-tab {
+            padding: 8px 14px;
+            border-radius: 6px;
+            background: #f0f3f9;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            font-family: inherit;
+            color: var(--navy);
+        }
+        .admin-tab.active {
+            background: var(--navy);
+            color: #fff;
+        }
+        .admin-section { display: none; }
+        .admin-section.active { display: block; }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            background: #f8faff;
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .form-grid input, .form-grid select, .form-grid textarea {
+            width: 100%;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            padding: 11px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 13.5px;
+        }
+        th { background: #f4f7fc; color: var(--navy); font-weight: 600; }
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .kpi-mini {
+            background: #f8faff;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 14px;
+        }
+        .kpi-mini span { font-size: 12px; color: var(--text-muted); display: block; }
+        .kpi-mini strong { font-size: 22px; color: var(--navy); }
+    </style>
+</head>
+<body>
+    <header id="app-header"></header>
+    <nav id="app-sidebar"></nav>
+
+    <main class="main-content">
+        <div class="page-container">
+            <div class="page-header">
+                <div>
+                    <h2><i class='bx bx-shield-quarter'></i> School / College Administration</h2>
+                    <p style="margin:4px 0 0;font-size:13px;color:var(--text-muted);">
+                        Central management for enrolled students, faculty, courses, attendance, marks, timetables, and announcements.
+                    </p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-outline" id="export-db-btn"><i class='bx bx-download'></i> Export Institution JSON</button>
+                </div>
+            </div>
+
+            <div class="kpi-row" id="admin-kpis"></div>
+
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="students">Students</button>
+                <button class="admin-tab" data-tab="teachers">Teachers / Faculty</button>
+                <button class="admin-tab" data-tab="courses">Courses & Syllabi</button>
+                <button class="admin-tab" data-tab="records">Quick Links to Modules</button>
+            </div>
+
+            <!-- Students Tab -->
+            <div class="admin-section active" id="tab-students">
+                <form id="add-student-form" class="form-grid">
+                    <div><label style="font-size:12px;font-weight:600;">Student ID</label><input type="text" id="st-id" placeholder="e.g. CS2021003" required></div>
+                    <div><label style="font-size:12px;font-weight:600;">Full Name</label><input type="text" id="st-name" placeholder="Student Full Name" required></div>
+                    <div><label style="font-size:12px;font-weight:600;">Email</label><input type="email" id="st-email" placeholder="student@university.edu" required></div>
+                    <div><label style="font-size:12px;font-weight:600;">Department / Batch</label><input type="text" id="st-sub" placeholder="CS Major • Batch 2022" required></div>
+                    <div><label style="font-size:12px;font-weight:600;">Advisor</label><input type="text" id="st-advisor" value="Dr. Sumit Sharma"></div>
+                    <div><label style="font-size:12px;font-weight:600;">Initial Password</label><input type="password" id="st-pass" value="student123" minlength="4" required></div>
+                    <div style="display:flex;align-items:flex-end;"><button type="submit" class="btn" style="width:100%;">+ Enroll Student</button></div>
+                </form>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Program</th><th>Advisor</th><th>Actions</th></tr></thead>
+                        <tbody id="students-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Teachers Tab -->
+            <div class="admin-section" id="tab-teachers">
+                <form id="add-teacher-form" class="form-grid">
+                    <div><label style="font-size:12px;font-weight:600;">Teacher ID</label><input type="text" id="tc-id" placeholder="e.g. TCH102" required></div>
+                    <div><label style="font-size:12px;font-weight:600;">Full Name</label><input type="text" id="tc-name" placeholder="Dr. Jane Doe" required></div>
+                    <div><label style="font-size:12px;font-weight:600;">Email</label><input type="email" id="tc-email" placeholder="faculty@university.edu" required></div>
+                    <div><label style="font-size:12px;font-weight:600;">Title / Role</label><input type="text" id="tc-sub" placeholder="Assistant Professor" required></div>
+                    <div><label style="font-size:12px;font-weight:600;">Department</label><input type="text" id="tc-dept" value="Computer Science"></div>
+                    <div><label style="font-size:12px;font-weight:600;">Initial Password</label><input type="password" id="tc-pass" value="teacher123" minlength="4" required></div>
+                    <div style="display:flex;align-items:flex-end;"><button type="submit" class="btn" style="width:100%;">+ Add Faculty</button></div>
+                </form>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Title</th><th>Department</th><th>Actions</th></tr></thead>
+                        <tbody id="teachers-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Courses Tab -->
+            <div class="admin-section" id="tab-courses">
+                <form id="add-course-form" class="form-grid">
+                    <div><label style="font-size:12px;font-weight:600;">Course Code</label><input type="text" id="co-code" placeholder="e.g. CS310" required></div>
+                    <div><label style="font-size:12px;font-weight:600;">Course Name</label><input type="text" id="co-name" placeholder="e.g. Computer Networks" required></div>
+                    <div><label style="font-size:12px;font-weight:600;">Instructor</label><input type="text" id="co-inst" placeholder="Dr. Sumit Sharma" required></div>
+                    <div><label style="font-size:12px;font-weight:600;">Credits</label><input type="number" id="co-cred" value="3" min="1" max="6" required></div>
+                    <div style="grid-column: 1 / -1;"><label style="font-size:12px;font-weight:600;">Syllabus Topics (one per line)</label><textarea id="co-syl" rows="2" placeholder="Week 1-3: OSI & TCP/IP&#10;Week 4-6: Routing & Switching"></textarea></div>
+                    <div><button type="submit" class="btn">+ Save Course</button></div>
+                </form>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Code</th><th>Course Name</th><th>Instructor</th><th>Credits</th><th>Topics</th><th>Actions</th></tr></thead>
+                        <tbody id="courses-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Quick Links Tab -->
+            <div class="admin-section" id="tab-records">
+                <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">
+                    As School/College Admin, you also have full write permissions across every academic module (including selecting any enrolled student in Attendance, Marks, and Assignments):
+                </p>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;">
+                    <a href="attendance.html" class="btn btn-navy"><i class='bx bx-calendar-check'></i> Manage Attendance</a>
+                    <a href="marks.html" class="btn btn-navy"><i class='bx bx-bar-chart-alt-2'></i> Manage Student Marks</a>
+                    <a href="timetable.html" class="btn btn-navy"><i class='bx bx-time-five'></i> Manage Timetable</a>
+                    <a href="assignments.html" class="btn btn-navy"><i class='bx bx-task'></i> Manage Assignments</a>
+                    <a href="course.html" class="btn btn-navy"><i class='bx bx-book-open'></i> Manage Course Materials</a>
+                    <a href="announcements.html" class="btn btn-navy"><i class='bx bx-bell'></i> Manage Announcements</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Edit User Modal -->
+    <div class="modal" id="edit-user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="eu-title">Edit Account</h3>
+                <button class="close-btn" id="close-eu">&times;</button>
+            </div>
+            <form id="edit-user-form">
+                <input type="hidden" id="eu-id">
+                <div class="form-group"><label>Full Name</label><input type="text" id="eu-name" required></div>
+                <div class="form-group"><label>Title / Program</label><input type="text" id="eu-sub" required></div>
+                <div class="form-group"><label>Email</label><input type="email" id="eu-email" required></div>
+                <div class="form-group"><label>Department</label><input type="text" id="eu-dept" required></div>
+                <div class="form-group"><label>Advisor / Reporting</label><input type="text" id="eu-adv"></div>
+                <div class="form-group"><label>Reset Password (leave blank to keep current)</label><input type="password" id="eu-pass" minlength="4"></div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" id="cancel-eu">Cancel</button>
+                    <button type="submit" class="btn">Save Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        ClassConnect.boot('admin', (session) => {
+            if (session.userType !== 'admin') {
+                window.location.replace('home.html');
+                return;
+            }
+
+            function render() {
+                const data = ClassConnect.getData();
+                const students = (data.users && data.users.students) || [];
+                const teachers = (data.users && data.users.teachers) || [];
+
+                document.getElementById('admin-kpis').innerHTML = `
+                    <div class="kpi-mini"><span>Enrolled Students</span><strong>${students.length}</strong></div>
+                    <div class="kpi-mini"><span>Faculty Members</span><strong>${teachers.length}</strong></div>
+                    <div class="kpi-mini"><span>Active Courses</span><strong>${data.courses.length}</strong></div>
+                    <div class="kpi-mini"><span>Timetable Slots</span><strong>${data.timetable.length}</strong></div>
+                `;
+
+                document.getElementById('students-tbody').innerHTML = students.map(s => `
+                    <tr>
+                        <td><strong>${ClassConnect.escapeHtml(s.id)}</strong></td>
+                        <td>${ClassConnect.escapeHtml(s.name)}</td>
+                        <td>${ClassConnect.escapeHtml(s.email)}</td>
+                        <td>${ClassConnect.escapeHtml(s.subtitle)}</td>
+                        <td>${ClassConnect.escapeHtml(s.advisor)}</td>
+                        <td style="display:flex;gap:6px;">
+                            <button class="btn btn-outline btn-sm" onclick="openEditUser('student', '${ClassConnect.escapeHtml(s.id)}')">Edit</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteUser('${ClassConnect.escapeHtml(s.id)}')">Remove</button>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6">No students enrolled.</td></tr>';
+
+                document.getElementById('teachers-tbody').innerHTML = teachers.map(t => `
+                    <tr>
+                        <td><strong>${ClassConnect.escapeHtml(t.id)}</strong></td>
+                        <td>${ClassConnect.escapeHtml(t.name)}</td>
+                        <td>${ClassConnect.escapeHtml(t.email)}</td>
+                        <td>${ClassConnect.escapeHtml(t.subtitle)}</td>
+                        <td>${ClassConnect.escapeHtml(t.department)}</td>
+                        <td style="display:flex;gap:6px;">
+                            <button class="btn btn-outline btn-sm" onclick="openEditUser('teacher', '${ClassConnect.escapeHtml(t.id)}')">Edit</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteUser('${ClassConnect.escapeHtml(t.id)}')">Remove</button>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6">No faculty accounts.</td></tr>';
+
+                document.getElementById('courses-tbody').innerHTML = data.courses.map(c => `
+                    <tr>
+                        <td><strong>${ClassConnect.escapeHtml(c.code)}</strong></td>
+                        <td>${ClassConnect.escapeHtml(c.name)}</td>
+                        <td>${ClassConnect.escapeHtml(c.instructor)}</td>
+                        <td>${c.credits}</td>
+                        <td>${c.syllabus.length} units</td>
+                        <td><button class="btn btn-danger btn-sm" onclick="deleteCourse('${ClassConnect.escapeHtml(c.code)}')">Remove</button></td>
+                    </tr>
+                `).join('');
+            }
+
+            async function refresh() {
+                await ClassConnect.reloadState();
+                render();
+            }
+
+            document.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.getElementById(`tab-${tab.dataset.tab}`).classList.add('active');
+                });
+            });
+
+            document.getElementById('add-student-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await ClassConnect.api('POST', '/api/users', {
+                        id: document.getElementById('st-id').value.trim(),
+                        role: 'student',
+                        name: document.getElementById('st-name').value.trim(),
+                        email: document.getElementById('st-email').value.trim(),
+                        subtitle: document.getElementById('st-sub').value.trim(),
+                        advisor: document.getElementById('st-advisor').value.trim(),
+                        password: document.getElementById('st-pass').value
+                    });
+                    e.target.reset();
+                    await refresh();
+                    ClassConnect.showToast('Student enrolled in database!', 'success');
+                } catch (err) {
+                    ClassConnect.showToast(err.message, 'error');
+                }
+            });
+
+            document.getElementById('add-teacher-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await ClassConnect.api('POST', '/api/users', {
+                        id: document.getElementById('tc-id').value.trim(),
+                        role: 'teacher',
+                        name: document.getElementById('tc-name').value.trim(),
+                        email: document.getElementById('tc-email').value.trim(),
+                        subtitle: document.getElementById('tc-sub').value.trim(),
+                        department: document.getElementById('tc-dept').value.trim(),
+                        password: document.getElementById('tc-pass').value
+                    });
+                    e.target.reset();
+                    await refresh();
+                    ClassConnect.showToast('Faculty member added!', 'success');
+                } catch (err) {
+                    ClassConnect.showToast(err.message, 'error');
+                }
+            });
+
+            document.getElementById('add-course-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await ClassConnect.api('POST', '/api/courses', {
+                        code: document.getElementById('co-code').value.trim(),
+                        name: document.getElementById('co-name').value.trim(),
+                        instructor: document.getElementById('co-inst').value.trim(),
+                        credits: Number(document.getElementById('co-cred').value),
+                        syllabus: document.getElementById('co-syl').value
+                    });
+                    e.target.reset();
+                    await refresh();
+                    ClassConnect.showToast('Course saved!', 'success');
+                } catch (err) {
+                    ClassConnect.showToast(err.message, 'error');
+                }
+            });
+
+            const euModal = document.getElementById('edit-user-modal');
+            window.openEditUser = function(role, id) {
+                const data = ClassConnect.getData();
+                const list = role === 'teacher' ? data.users.teachers : data.users.students;
+                const u = list.find(x => x.id === id);
+                if (!u) return;
+                document.getElementById('eu-title').textContent = `Edit ${u.id}`;
+                document.getElementById('eu-id').value = u.id;
+                document.getElementById('eu-name').value = u.name;
+                document.getElementById('eu-sub').value = u.subtitle;
+                document.getElementById('eu-email').value = u.email;
+                document.getElementById('eu-dept').value = u.department;
+                document.getElementById('eu-adv').value = u.advisor || '';
+                document.getElementById('eu-pass').value = '';
+                euModal.style.display = 'block';
+            };
+            ['close-eu', 'cancel-eu'].forEach(id => {
+                document.getElementById(id).addEventListener('click', () => { euModal.style.display = 'none'; });
+            });
+            document.getElementById('edit-user-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = document.getElementById('eu-id').value;
+                try {
+                    await ClassConnect.api('PUT', `/api/users/${encodeURIComponent(id)}`, {
+                        name: document.getElementById('eu-name').value.trim(),
+                        subtitle: document.getElementById('eu-sub').value.trim(),
+                        email: document.getElementById('eu-email').value.trim(),
+                        department: document.getElementById('eu-dept').value.trim(),
+                        advisor: document.getElementById('eu-adv').value.trim(),
+                        password: document.getElementById('eu-pass').value
+                    });
+                    euModal.style.display = 'none';
+                    await refresh();
+                    ClassConnect.showToast('Account updated!', 'success');
+                } catch (err) {
+                    ClassConnect.showToast(err.message, 'error');
+                }
+            });
+
+            window.deleteUser = async function(id) {
+                if (!confirm(`Remove account ${id} and all their records?`)) return;
+                await ClassConnect.api('DELETE', `/api/users/${encodeURIComponent(id)}`);
+                await refresh();
+                ClassConnect.showToast('Account removed.', 'info');
+            };
+
+            window.deleteCourse = async function(code) {
+                if (!confirm(`Delete course ${code}?`)) return;
+                await ClassConnect.api('DELETE', `/api/courses/${encodeURIComponent(code)}`);
+                await refresh();
+                ClassConnect.showToast('Course deleted.', 'info');
+            };
+
+            document.getElementById('export-db-btn').addEventListener('click', () => {
+                ClassConnect.downloadTextFile('class_connect_export.json', JSON.stringify(ClassConnect.getData(), null, 2), 'application/json');
+                ClassConnect.showToast('Institution JSON exported!', 'success');
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target === euModal) euModal.style.display = 'none';
+            });
+
+            render();
+        });
+    </script>
+</body>
+</html>
