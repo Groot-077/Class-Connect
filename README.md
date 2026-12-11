@@ -92,8 +92,8 @@ Class-Connect/
 
 | Role | User ID | Password |
 | :--- | :--- | :--- |
-| **School / College Admin** | `ADMIN01` | `admin123` |
-| **Teacher** | `TCH101` | `teacher123` |
+| **School / College Admin** | `23BCE0310` | `jaipal` |
+| **Teacher** | `15386` | `anil` |
 | **Student** | `CS2021001` (or `CS2021002`) | `student123` |
 
 ## Screenshots 📷
