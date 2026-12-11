@@ -92,9 +92,9 @@ Class-Connect/
 
 | Role | User ID | Password |
 | :--- | :--- | :--- |
-| **School / College Admin** | `23BCE0310` | `jaipal` |
+| **School / College Admin** | `ADMIN01` | `admin123` |
 | **Teacher** | `15386` | `anil` |
-| **Student** | `CS2021001` (or `CS2021002`) | `student123` |
+| **Student** | `23BCE0310` | `jaipal` |
 
 ## Screenshots 📷
 
